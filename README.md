@@ -33,6 +33,7 @@ PostgreSQL, pgAdmin
 
 ## Files
 
+- `schema.sql`: table definitions and CSV load commands (replace `/path/to/data/` with your folder)
 - `queries.sql`: all 13 analysis queries, in order
 
 ## Data source
