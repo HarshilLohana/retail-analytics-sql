@@ -6,7 +6,7 @@
 with cte AS(
 	SELECT 
 		sales_value,
-		case when sales_value >= 0 and sales_value < 5 then 'small' when sales_value between 5 and 9.99 then 'medium' else 'large' end AS sizes 
+		case when sales_value >= 0 and sales_value < 5 then 'small' when sales_value >= 5 and sales_value < 10 then 'medium' else 'large' end AS sizes 
 	FROM 
 		transaction_data
 )
@@ -22,13 +22,13 @@ GROUP BY
 -- Find top 3 stores with highest foot traffic (foot traffic: number of customers transacting)
 SELECT
 	store_id,
-	count(store_id) AS foot_traffic 
+	count(distinct household_key) AS foot_traffic 
 FROM 
 	transaction_data 
 GROUP BY 
 	store_id 
 ORDER BY 
-	count(store_id) desc limit 3;
+	foot_traffic desc limit 3;
 
 -- QUE 3
 -- Basic customer profiling: first and last visit, number of visits, average money spent per visit and total money spent
@@ -182,7 +182,7 @@ with cte as(
 		t1.product_id AS product_1,
 		t2.product_id AS product_2 
 	FROM
-		transaction_data t1 join transaction_data t2 on t1.basket_id = t2.basket_id and t1.product_id<>t2.product_id
+		transaction_data t1 join transaction_data t2 on t1.basket_id = t2.basket_id and t1.product_id < t2.product_id
 )
 SELECT 
 	product_1,
@@ -227,7 +227,7 @@ SELECT
 	household_key,
 	week_no,
 	sales AS total_sales_per_week,
-	sales-lag(sales) over(partition by household_key) AS RPA 
+	sales-lag(sales) over(partition by household_key order by week_no) AS RPA 
 FROM cte;
 
 -- QUE 8
@@ -236,7 +236,7 @@ WITH cte AS(
 	SELECT
 		household_key,
 		week_no,
-		case when lag(household_key) over(partition by household_key)=household_key then 1 else 0 end AS returning_cust 
+		case when lag(household_key) over(partition by household_key order by week_no)=household_key then 1 else 0 end AS returning_cust 
 	FROM
 		transaction_data
 	GROUP BY
